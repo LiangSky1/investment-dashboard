@@ -1,0 +1,525 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>定投日历 · 虚构示例</title>
+<script>
+  (() => {
+    const apply = value => { document.documentElement.dataset.theme = value === 'night' ? 'night' : 'day' };
+    try { apply(localStorage.getItem('portfolio-demo.theme')) } catch { apply(null) }
+    window.addEventListener('storage', event => {
+      if(event.key === 'portfolio-demo.theme' || event.key === null) apply(event.newValue);
+    });
+  })();
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ffffff;color:#172e40;font:14px/1.55 -apple-system,"PingFang SC",sans-serif}main{max-width:1210px;margin:auto;padding:18px}header,section,details{background:white;padding:20px;border-radius:14px;margin-bottom:15px}h1,h2,p{margin:0 0 8px}h1{font-size:26px}small,p{color:#526578}button,select,input{font:inherit;border:1px solid #ccd6df;padding:6px;border-radius:6px;background:white;color:inherit}button,select,summary{cursor:pointer}button:hover,.buy{background:#f2f8f5}nav,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{margin-bottom:14px}nav button:first-child{background:#127559;color:white}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.grid>div{padding:7px;border-radius:6px;background:#f5f8f6;min-height:115px}.grid .off{background:#f6f6f5;color:#83909a}.grid .buy{background:#eef8f2;box-shadow:inset 0 0 0 1px #bbd6ca}.grid .week{text-align:center;color:white;background:#127559;min-height:0}.grid .blank{background:transparent}.grid b{font-size:16px}.grid em{font-style:normal;color:#106449;font-weight:bold}.cash{color:#007560;font-weight:600}.grid span{display:block}.grid .day:hover{box-shadow:inset 0 0 0 2px teal;cursor:pointer}.bar{justify-content:space-between}.bar strong{font-size:21px;color:#007560}.scroller{overflow:auto}.sheet{min-width:940px}.note{font-size:13px;margin-top:8px;color:#526578}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:6px;border-bottom:1px solid #e5e9ec}th{color:#526578}td:first-child,th:first-child{text-align:left}td input{width:76px;text-align:right;color:#0765a0;padding:2px}.red{color:#ae321c}.year{background:#e9f3f2}a{color:teal}dialog{border:0;border-radius:12px}dialog button{display:block;margin:10px}#print{display:none}
+@page{size:A4 landscape;margin:9mm}
+@media print{body{background:white;font-size:10pt}main{display:none}#print{display:block}section{padding:0;margin:0;break-after:page}section:last-child{break-after:auto}.grid>div{min-height:24mm;padding:3px 6px;font-size:9pt;line-height:1.35}.grid .week{min-height:0}.grid b{font-size:10pt}.sheet{min-width:0}.grid{gap:3px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}td,th{padding:3px 6px}h2{font-size:16pt}.note{font-size:9pt}}
+@media screen {
+  :root{
+    color-scheme:light;--selected-ink:#fff;--stock-label:#086558;--veil:#10292045;
+    --page:#f2f5f5;--panel:#fff;--rule:#dfe8e6;--ink:#172e2a;
+    --light:#556964;--accent:#087b6c;--selected:#087b6c;--buy-ink:#086558;
+    --cash:#087b6c;--field:#f8faf9;--hover:#eff8f5;--tint:#eaf8f4;
+    --hover-rule:#afcfc6;--selected-hover:#06675b;--warn:#af4034;--week:#f3f7f6;
+    --weekday:#3d554e;--buy:#f2faf7;--buy-rule:#beded3;--buy-hover:#e7f6f0;
+    --buy-tag:#daf1e7;--off-cash:#506d63;--columns:#465e57;
+    --cell-rule:#e0eae6;--end-row:#f5faf8;--row-hover:#f3faf6;--input:#275d89;
+  }
+  :root[data-theme=night]{
+    color-scheme:dark;--selected-ink:#0b231e;--stock-label:#73e1c0;--veil:#030b10a6;
+    --page:#0b1319;--panel:#131f28;--rule:#283942;--ink:#edf6f5;
+    --light:#a0b4ba;--accent:#73e1c0;--selected:#73e1c0;--buy-ink:#0b231e;
+    --cash:#73e1c0;--field:#0f191f;--hover:#20333c;--tint:#183b38;
+    --hover-rule:#508279;--selected-hover:#99ecd4;--warn:#ff968c;--week:#192a33;
+    --weekday:#ceddde;--buy:#15312f;--buy-rule:#407f71;--buy-hover:#1b423d;
+    --buy-tag:#73e1c0;--off-cash:#98c8bb;--columns:#d7e2e5;
+    --cell-rule:#344950;--end-row:#192b33;--row-hover:#1d313a;--input:#96c8e8;
+  }
+  :root[data-theme=night] .top button,
+  :root[data-theme=night] .grid em{font-weight:650}
+  a{color:var(--accent)}
+  ::selection{color:var(--selected-ink);background:var(--selected)}
+  body{font:13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",Arial,sans-serif;font-variant-numeric:tabular-nums;background:var(--page);color:var(--ink)}
+  main{max-width:1272px;padding:0 28px 24px}
+  button,input,select{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:7px 11px;transition:.15s}
+  :is(button,select,a,input,summary,.day):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button:hover,select:hover{background:var(--hover);border-color:var(--hover-rule)}
+  button:disabled{opacity:.4;cursor:default}
+  .top{background:var(--panel);border-bottom:1px solid var(--rule)}
+  .top>div{max-width:1272px;margin:auto;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 28px}
+  .back,.top a,.top button{display:inline-flex;align-items:center;gap:8px}
+  .top a{color:var(--accent);font-weight:600;text-decoration:none}
+  .top a:hover{text-decoration:underline}
+  .back>span{color:var(--light);opacity:.6;margin:0 4px}
+  .back b{font-size:16px}
+  .top button{background:var(--selected);border-color:var(--selected);color:var(--selected-ink);font-weight:560}
+  .top button:hover{background:var(--selected-hover);border-color:var(--selected-hover)}
+  svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  section,details{border:1px solid var(--rule);border-radius:10px;background:var(--panel);padding:16px;margin-bottom:16px}
+  header{background:none;margin:0;padding:17px 0 11px}
+  .headline,nav,.notice{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h1{font-size:21px;letter-spacing:-.3px;display:flex;align-items:center;gap:16px;margin:0}
+  h1 small,h2 small{font-weight:450;color:var(--light);letter-spacing:0;font-size:13px}
+  #msg{font-size:14px}
+  .red,.bar strong.red{color:var(--warn)}
+  .cash,.bar strong{color:var(--cash)}
+  .notice,p,.note,summary small{font-size:12px;color:var(--light)}
+  .notice{margin:6px 0 12px;gap:4px 16px;justify-content:flex-start}
+  .notice span{display:inline-flex;align-items:center;gap:6px}
+  nav{margin:0}
+  nav button:first-child{background:var(--panel);color:var(--ink)}
+  nav button:first-child:hover{background:var(--hover)}
+  nav>div{display:flex;gap:6px}
+  nav button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+  nav select{font-weight:560}
+  nav select:focus{border-color:var(--accent)}
+  nav .tools a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--accent);font-weight:540}
+  .sheet{min-width:0}
+  #now{overflow:visible}
+  .sheet p{margin:6px 0 10px}
+  .bar h2,.bar strong{font-size:17px;margin:0;font-weight:620}
+  .grid{grid-template-columns:repeat(7,minmax(0,1fr));padding:1px;background:var(--rule);border-radius:4px;overflow:hidden;gap:1px}
+  .grid>div{border-radius:0;background:var(--panel);min-width:0;padding:8px 10px}
+  .grid .blank,.grid .off{background:var(--field)}
+  .grid .off{color:var(--light)}
+  .grid .day:not(.off)>span:not(.balance){color:var(--weekday)}
+  .grid .week{background:var(--week);padding:7px 0;font-weight:560;font-size:13px;color:var(--weekday)}
+  .grid .day{position:relative;min-height:115px;cursor:pointer;font-size:13px;line-height:1.42}
+  .grid .day:hover{background:var(--hover);box-shadow:inset 0 0 0 1px var(--accent)}
+  .grid .buy{background:var(--buy);box-shadow:inset 0 0 0 1px var(--buy-rule)}
+  .grid .buy:hover{background:var(--buy-hover)}
+  .grid em{display:inline-block;font-weight:530;font-style:normal;color:var(--buy-ink);background:var(--buy-tag);border-radius:4px;font-size:11px;padding:1px 5px;margin-left:3px;vertical-align:2px}
+
+  .grid .day b{font-weight:640;font-size:14px;display:inline-block;margin-bottom:4px}
+  .grid .day .balance{margin-top:3px;font-size:13px}
+  .off .balance.cash{color:var(--off-cash);font-weight:450}
+  .grid .day .dow{display:none}
+  .note{margin-top:10px}
+  summary{font-weight:620;font-size:16px}
+  summary small{font-weight:400;margin-left:12px}
+  details p{margin:10px 0}
+  #budget{scroll-margin-top:18px}
+  th,td{font-size:13px;padding:6px 8px;border-color:var(--rule)}
+  th{background:var(--week);color:var(--columns);font-weight:550}
+  td input{background:var(--field);border-radius:4px;padding:4px;color:var(--input);border-color:var(--cell-rule)}
+  .year{background:var(--end-row)}
+  td input:focus{border-color:var(--accent)}
+  details tr:hover{background:var(--row-hover)}
+  summary::marker{color:var(--accent)}
+  .grid .day:focus-visible{outline-offset:-2px}
+  .grid .buy b{color:var(--stock-label)}
+  #method{font-size:13px;line-height:1.7;color:var(--light)}
+  #method h2{font-size:16px;color:var(--ink)}
+  dialog{background:var(--panel);border:1px solid var(--rule);border-radius:6px;width:min(340px,90vw);padding:21px;color:var(--ink);box-shadow:0 10px 40px #162a2214}
+  dialog::backdrop{background:var(--veil)}
+  dialog b{font-size:16px}
+  dialog button{width:100%;margin:12px 0 0}
+  dialog button{background:var(--field)}
+  dialog button:last-child{background:var(--tint);color:var(--accent);border-color:var(--tint)}
+}
+@media screen and (max-width:1050px) {
+  main,.top>div{padding-left:16px;padding-right:16px}
+  section,details{padding:16px}
+  .grid>div{padding:7px}
+  .grid .day,.grid .day .balance{font-size:12px}
+  .grid em{font-size:10px;padding:1px 2px;margin-left:0}
+}
+@media screen and (max-width:850px) {
+  main,.top>div{padding-left:12px;padding-right:12px}
+  .top>div{min-height:50px}
+  .top button{padding:6px 9px;font-size:12px}
+  .top .back>span,.back b,.top button span{display:none}
+  header{padding:14px 2px}
+  h1{font-size:19px;gap:10px}
+  .headline{gap:5px}
+  .notice{font-size:12px;display:block;line-height:1.7;margin:5px 0 10px}
+  .notice span{display:inline}
+  nav>div{width:100%}
+  nav button{padding:7px}
+  nav button span{display:none}
+  nav select{min-width:0;flex:1;text-align:center}
+  nav a{font-size:13px}
+  nav{gap:8px}
+  section,details{padding:12px;border-radius:6px;margin-bottom:12px}
+  .bar{gap:3px;align-items:flex-start}
+  .bar h2,.bar strong{font-size:15px}
+  .bar h2 small{display:block;font-size:12px}
+  .grid{display:block;background:var(--panel);border:1px solid var(--rule);padding:0}
+  .grid .week,.grid .blank{display:none}
+  .grid .day{display:grid;align-items:center;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:0 3px;min-height:0;padding:9px 10px;line-height:1.65}
+  .grid .day+.day{border-top:1px solid var(--rule)}
+  .grid .day>b{grid-row:1/3;font-size:16px;margin:0}
+  .grid .day .dow{display:block;font-size:11px;font-weight:400;color:var(--light)}
+  .grid .day>span:not(.balance){grid-row:1}
+  .grid .day>.balance{grid-row:2;grid-column:2/5;text-align:right;margin:0;font-size:12px}
+  .grid .day>em{grid-column:2/3;grid-row:2;width:max-content;margin:0;font-size:11px}
+  .grid .off{grid-template-columns:44px auto 1fr}
+  .grid .off>b,.grid .off>.balance{grid-row:1}
+  .grid .off>.balance{grid-column:3}
+  .grid .off .dow{display:inline;margin-left:3px}
+  .grid .off>b{font-size:13px}
+  .note{font-size:12px}
+  summary small{display:block;margin:0}
+  td input{font-size:16px}
+  th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);white-space:normal;min-width:88px;box-shadow:2px 0 5px #06081344}
+}
+@media screen and (max-width:390px){
+  .grid .day{padding:7px 5px;grid-template-columns:32px repeat(3,minmax(0,1fr));font-size:11px}
+  .grid .off{grid-template-columns:44px auto 1fr}
+  .grid .day .balance{font-size:11px}
+}
+@media print{.top,.dow{display:none!important}}
+@media screen{
+  .grid .day.linked{background:var(--tint);box-shadow:inset 0 0 0 2px var(--accent)}
+  .grid .day.linked b{color:var(--accent)}
+  .reset{font-size:13px}
+  .tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .tools a:hover{text-decoration:underline}
+}
+[hidden]{display:none!important}
+.grid .day{overflow-wrap:anywhere}
+.top .actions{display:flex;align-items:center;gap:8px}
+.top #lock{background:var(--field);color:var(--ink);border-color:var(--rule)}
+#unlock button{width:auto;margin:0}
+#unlock input{background:var(--field)}
+#saved{font-weight:550}
+#planSettings{width:min(440px,94vw);max-height:90dvh}
+#planSettings h2{font-size:17px}
+#planSettings label{display:block;font-weight:550;margin:12px 0 0}
+#planSettings input{display:block;width:100%;margin-top:4px;background:var(--field);font-weight:400}
+#planSettings .aliases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#planSettings .actions{display:flex;gap:10px}
+#planSettings button:last-child{background:var(--selected);color:var(--selected-ink)}
+.grid .day em{max-width:100%;overflow-wrap:anywhere}
+.sheet p,.sheet .note{overflow-wrap:anywhere}
+@media screen and (max-width:850px){
+  .grid .day>span:not(.balance){display:flex;flex-direction:column}
+  .grid .day>em{grid-row:2;grid-column:2/4;max-width:100%}
+  .grid .day.buy>.balance{grid-column:4/5}
+  .grid .off>.balance{grid-column:3}
+  .grid .day>.balance{align-self:end}
+  .grid .day b{align-self:start}
+  td input{width:99px}
+}
+@media print{
+  dialog{display:none!important}
+  #print th{white-space:normal;overflow-wrap:anywhere}
+  #print .grid .day>span:not(.balance){display:flex;gap:3px}
+  #print .grid .day .alias{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #print .sheet{min-width:0}
+  #print .grid>div:not(.week){min-height:22mm;line-height:1.25;font-size:8.5pt}
+  #print h2{font-size:14pt}
+  #print .bar strong{font-size:13pt}
+  #print .note,#print p{font-size:8.5pt}
+}
+</style>
+<body>
+<div id="calendarContent" hidden>
+  <div class="top"><div>
+    <div class="back"><a href="/"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg>投资看板</a><span>/</span><b>定投日历</b></div>
+    <div class="actions">
+      <button id="lock">隐藏金额</button>
+      <button id="export"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3m0-4H6v8h12zM16 11h2"/></svg><span>打印全部 / </span>保存 PDF</button>
+    </div>
+  </div></div>
+  <main>
+    <header>
+      <div class="headline">
+        <h1>定投日历<small id="range"></small></h1>
+        <div id="msg"></div>
+      </div>
+      <div class="notice">
+        <span><b id="planType">虚构示例</b>期初现金 <span id="cashSnapshot"></span> 元，模拟当月起 12 个月。</span>
+        <span>点选日期可修改计划状态。<span id="saved" role="status">更改仅保存在本机浏览器。</span></span>
+      </div>
+      <nav>
+        <div>
+          <button id="prev" aria-label="上个月"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg><span>上个月</span></button>
+          <select id="pick" aria-label="选择月份"></select>
+          <button id="next" aria-label="下个月"><span>下个月</span><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        </div>
+        <div class="tools">
+          <button id="configurePlan" aria-haspopup="dialog" aria-controls="planSettings">计划设置</button>
+          <button class="reset" id="reset">恢复示例计划</button>
+          <a href="#budget">查看 12 个月预算 <svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+        </div>
+      </nav>
+    </header>
+    <div id="now" class="scroller"></div>
+    <details id="budget" open>
+      <summary>每月预算与月末现金<small>蓝色数字可修改</small></summary>
+      <p>三只基金按月填写预算。股票按股数和假设单价计算。金额单位为元，可精确到分。</p>
+      <div id="inputError" class="red" role="alert"></div>
+      <div id="table" class="scroller"></div>
+    </details>
+    <section id="method">
+      <h2>模拟规则</h2>
+      以当前自然月为起点，每次展示连续 12 个月。跨月保留别名和期初现金，从新月第一天重新计算。原有月份保留各自的预算和日期设置，已保存计划的新增月份预算和股数从零开始。
+      默认周一至周五可投，不考虑真实节假日。基金预算按各自的可投日均分，余下的分币从月初依次分配。股票安排在每月首个可投日。
+      当月无可投日的项目不扣款，未用预算不递延。现金只扣除计划投入，未计收益、利息或费用。
+      初始名称、金额和日期安排均为虚构示例。修改仅用于本地模拟，不会发生真实交易。
+    </section>
+  </main>
+  <div id="print"></div>
+  <dialog id="planSettings" aria-labelledby="settingsTitle">
+    <form id="settingsForm" autocomplete="off">
+      <h2 id="settingsTitle">计划设置</h2>
+      <p>别名用于首页定投计划和日历，每项最多 12 个字符。留空使用该栏示例名。</p>
+      <div class="aliases">
+        <label>基金一别名<input type="text" maxlength="12"></label>
+        <label>基金二别名<input type="text" maxlength="12"></label>
+        <label>基金三别名<input type="text" maxlength="12"></label>
+        <label>股票别名<input type="text" maxlength="12"></label>
+      </div>
+      <label>计划期初现金（元）<input id="opening" type="number" inputmode="decimal" min="0" max="99999999.99" step="0.01" required></label>
+      <p class="note">跨月后仍从这笔现金开始模拟。设置仅保存在本机浏览器，不改变持仓和现金余额。</p>
+      <div id="settingsError" class="red" role="alert"></div>
+      <div class="actions">
+        <button type="button" id="cancelSettings">取消</button>
+        <button type="submit">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="edit" aria-labelledby="date">
+    <b id="date"></b>
+    <button data-state="1">可投，三只基金均开放</button>
+    <button data-state="2">可投，仅<span id="secondFund"></span>停购</button>
+    <button data-state="0">当日暂停全部投入</button>
+    <button id="cancel">取消</button>
+  </dialog>
+</div>
+<script src="/plan.js"></script>
+<script>
+(() => {
+  'use strict';
+  const engine = window.InvestPlan;
+  const el = id => document.getElementById(id);
+  const content = el('calendarContent');
+  const fmt = v => (v / 100).toLocaleString('en-US', {maximumFractionDigits:2});
+  const pad = n => String(n).padStart(2, '0');
+  const label = ym => ym.slice(0, 4) + ' 年 ' + ym.slice(5) + ' 月';
+  const escapeHTML = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  const weekdays = '一二三四五六日';
+  let state = engine.load(), months = [], idx = 0, linked = '', key;
+  const aliasInputs = [...document.querySelectorAll('#planSettings .aliases input')];
+  const planType = () => engine.isExample(state) ? '虚构示例' : '本地模拟计划';
+
+  function page(z) {
+    const names = state.labels.map(escapeHTML);
+    const [fundA, fundB, fundC, stock] = names;
+    const {ym, ds, opening, cash, buy, count, actual, us} = z;
+    const [a, b, c, n, p] = state.params[ym];
+    const columns = [...weekdays].map(v => '<div class="week">周' + v + '</div>').join('');
+    const days = ds.map(x => {
+      const status = !x.t ? 'off' : x.stock ? 'buy' : '';
+      const classes = 'day ' + (x.iso === linked ? 'linked ' : '') + status;
+      const tag = x.stock ? '<em>' + stock + ' ' + x.stock + ' 股</em>' : '';
+      const purchases = x.t
+        ? [fmt(x.a), x.t === 2 ? '停购' : fmt(x.b), fmt(x.c)]
+            .map((v, i) => '<span><span class="alias" style="display:inline">' + names[i] +
+              '</span> <span style="display:inline">' + v + '</span></span>').join('')
+        : '<span>' + (x.w > 4 ? '周末' : '暂停') + '</span>';
+      return '<div role="button" tabindex="0" data-date="' + x.iso + '" class="' + classes + '">' +
+        '<b>' + pad(x.d) + '<span class="dow">周' + weekdays[x.w] + '</span></b> ' + tag + purchases +
+        '<span class="balance ' + (x.cash < 0 ? 'red' : 'cash') + '">余 ' + fmt(x.cash) + '</span></div>';
+    }).join('');
+    const selection = buy ? buy + ' 日 ' + n + ' 股 × ' + p + ' 元' : n ? '无可投日' : '本月不买';
+    return '<section class="sheet"><div class="bar"><h2>' + label(ym) + '　<small>模拟可投 ' +
+      count + ' 天</small></h2><strong class="' + (cash < 0 ? 'red' : '') + '">月末现金 ' +
+      fmt(cash) + '</strong></div><p>月预算　' + fundA + ' ' + a + '　' + fundB + ' ' + b +
+      '　' + fundC + ' ' + c + '　' + stock + ' ' + selection + '　｜　本月投入 ' + fmt(actual) +
+      '</p><div class="grid">' + columns + '<div class="blank"></div>'.repeat(ds[0].w) + days +
+      '</div><div class="note">' + planType() + '　·　单位为元　·　期初现金 ' + fmt(opening) +
+      ' − 投入 ' + fmt(actual) + ' ＝ ' + fmt(cash) + '　｜　' + fundB + ' 可投 ' + us + ' 天</div></section>';
+  }
+
+  function summary(edit) {
+    const [fundA, fundB, fundC, stock] = state.labels.map(escapeHTML);
+    const fields = [fundA, fundB, fundC, stock + '股数', '股价'];
+    const headings = ['月份', ...fields, '买入日', '总投入', '月末现金'];
+    const rows = months.map(z => {
+      const cells = state.params[z.ym].map((v, j) => {
+        if (!edit) return '<td>' + v + '</td>';
+        const min = j === 4 ? 0.01 : 0;
+        const max = j === 3 ? 100000 : 1000000;
+        const step = j === 3 ? 1 : 0.01;
+        return '<td><input required type="number" min="' + min + '" max="' + max + '" step="' + step +
+          '" data-month="' + z.ym + '" data-field="' + j + '" value="' + v + '" aria-label="' +
+          label(z.ym) + ' ' + fields[j] + '"></td>';
+      }).join('');
+      return '<tr class="' + (z.ym.endsWith('-01') ? 'year' : '') + '"><td>' + label(z.ym) +
+        '</td>' + cells + '<td>' + (z.buy || '—') + '</td><td>' + fmt(z.actual) +
+        '</td><td class="' + (z.cash < 0 ? 'red' : 'cash') + '">' + fmt(z.cash) + '</td></tr>';
+    });
+    return '<table><thead><tr>' + headings.map(h => '<th>' + h + '</th>').join('') +
+      '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+  }
+
+  function show() {
+    el('prev').disabled = idx === 0;
+    el('next').disabled = idx === months.length - 1;
+    el('pick').value = idx;
+    el('now').innerHTML = page(months[idx]);
+  }
+
+  function rebuild() {
+    const previous = months[idx]?.ym;
+    months = engine.calculate(state).months;
+    idx = Math.max(0, months.findIndex(m => m.ym === previous));
+    const last = months.at(-1);
+    el('planType').textContent = planType();
+    el('cashSnapshot').textContent = fmt(months[0].opening);
+    el('secondFund').textContent = state.labels[1];
+    el('range').textContent = months[0].ym + ' — ' + last.ym;
+    el('msg').innerHTML = '<b class="' + (last.cash < 0 ? 'red' : 'cash') + '">期末现金 ' +
+      fmt(last.cash) + ' 元' + (last.cash < 0 ? '　预算超出可用现金' : '') + '</b>';
+    el('pick').innerHTML = months.map(z => '<option value="' + z.i + '">' + label(z.ym) + '</option>').join('');
+    el('table').innerHTML = summary(true);
+    show();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(engine.storageKey, JSON.stringify(state));
+      el('saved').textContent = '已保存到本机浏览器。';
+    } catch {
+      el('saved').textContent = '保存失败，更改仅在本页生效。';
+    }
+    rebuild();
+  }
+
+  function openDate() {
+    if (content.hidden) return;
+    const requested = location.hash.slice(1);
+    if (requested === 'budget') {
+      el('budget').open = true;
+      el('budget').scrollIntoView();
+      return;
+    }
+    const pos = months.findIndex(m => m.ds.some(x => x.iso === requested));
+    linked = pos < 0 ? engine.today() : requested;
+    idx = Math.max(0, pos);
+    show();
+    if (pos >= 0) document.querySelector('#now .linked')?.scrollIntoView({block:'nearest'});
+  }
+
+  el('configurePlan').onclick = () => {
+    aliasInputs.forEach((input, i) => {
+      input.placeholder = engine.labels[i];
+      input.value = state.labels[i] === engine.labels[i] ? '' : state.labels[i];
+    });
+    el('opening').value = state.opening;
+    el('settingsError').textContent = '';
+    el('planSettings').showModal();
+  };
+  el('cancelSettings').onclick = () => el('planSettings').close();
+  el('settingsForm').onsubmit = event => {
+    event.preventDefault();
+    const raw = aliasInputs.map(input => input.value.trim());
+    const aliases = engine.cleanLabels(raw);
+    const opening = el('opening').valueAsNumber;
+    if (raw.some((value,i) => value && value !== aliases[i]) || !engine.validOpening(opening)) {
+      el('settingsError').textContent = '请检查别名，期初现金须为非负金额，最多两位小数。';
+      return;
+    }
+    state.labels = aliases;
+    state.opening = opening;
+    el('planSettings').close();
+    save();
+  };
+
+  el('table').addEventListener('change', event => {
+    const input = event.target;
+    const ym = input.dataset.month, j = Number(input.dataset.field);
+    const row = state.params[ym].slice();
+    row[j] = input.valueAsNumber;
+    if (!input.checkValidity() || !engine.validRow(row)) {
+      input.value = state.params[ym][j];
+      el('inputError').textContent = '未保存。预算须为非负数，股价须大于零，金额最多两位小数。股数限 0 至 10 万的整数，每项预算限 100 万元以内。';
+      return;
+    }
+    el('inputError').textContent = '';
+    state.params[ym] = row;
+    save();
+  });
+  el('reset').onclick = () => {
+    if (!confirm('恢复 12 个月的虚构示例计划？本机的计划别名、期初现金、预算和日期修改将被清除。持仓和查看密码不变。')) return;
+    try { localStorage.removeItem(engine.storageKey); } catch {
+      el('saved').textContent = '无法清除本机保存的日历。';
+      return;
+    }
+    state = engine.load();
+    el('inputError').textContent = '';
+    el('saved').textContent = '已恢复示例计划。';
+    rebuild();
+  };
+  el('prev').onclick = () => { idx--; show(); };
+  el('next').onclick = () => { idx++; show(); };
+  el('pick').onchange = e => { idx = Number(e.target.value); show(); };
+  document.querySelector('a[href="#budget"]').onclick = () => { el('budget').open = true; };
+  el('now').onclick = e => {
+    const day = e.target.closest('.day');
+    if (!day) return;
+    key = day.dataset.date;
+    el('date').textContent = key + ' · 模拟安排';
+    el('edit').showModal();
+  };
+  el('now').onkeydown = e => {
+    if (e.target.matches('.day') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      e.target.click();
+    }
+  };
+  el('edit').onclick = e => {
+    const button = e.target.closest('button[data-state]');
+    if (!button) return;
+    state.override[key] = Number(button.dataset.state);
+    linked = key;
+    el('edit').close();
+    save();
+  };
+  el('cancel').onclick = () => el('edit').close();
+  el('export').onclick = () => window.print();
+  window.onbeforeprint = () => {
+    if (content.hidden) return;
+    el('print').innerHTML = '<section><h1>' + planType() + '　<small>12 个月定投预算 · 元　期初现金 ' +
+      fmt(months[0].opening) + '</small></h1>' +
+      summary(false) + '<br>' + el('method').innerHTML + '</section>' + months.map(page).join('');
+  };
+  window.onafterprint = () => { el('print').textContent = ''; };
+  window.addEventListener('hashchange', openDate);
+
+  function hide() {
+    content.hidden = true;
+    el('planSettings').close();
+    el('edit').close();
+    el('print').textContent = '';
+  }
+  function lock() {
+    hide();
+    window.askPassword(() => {
+      content.hidden = false;
+      rebuild();
+      openDate();
+    }, () => location.replace('/'));
+  }
+  el('lock').onclick = lock;
+  window.addEventListener('pagehide', hide);
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+  window.addEventListener('storage', e => {
+    if (e.key !== engine.storageKey && e.key !== null) return;
+    state = engine.load();
+    el('saved').textContent = '已同步本机最新修改。';
+    if (!content.hidden) rebuild();
+  });
+  function rollover() {
+    if (Object.keys(state.params)[0] === engine.today().slice(0, 7)) return;
+    el('edit').close();
+    state = engine.load();
+    if (!content.hidden) { rebuild(); openDate(); }
+  }
+  window.addEventListener('focus', rollover);
+  setInterval(rollover, 30000);
+  lock();
+})();
+</script>
+</body></html>

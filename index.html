@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投资看板 · 离线演示</title>
+<link rel="icon" href="data:,">
+<script>try{if(localStorage.getItem('portfolio-demo.theme')==='night')document.documentElement.dataset.theme='night'}catch{}</script>
+<link rel="stylesheet"  href="/style.css">
+<script defer src="/plan.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header class="toolbar">
+ <div class="group leftTools">
+  <label class="search"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索持仓 / 代码" aria-label="搜索持仓"></label>
+  <div id="holdingFilter">
+   <button id="filter" type="button" value="all" aria-haspopup="listbox" aria-expanded="false" aria-controls="filterMenu">
+    <i data-icon="filter"></i><span id="filterLabel">全部持仓</span><i data-icon="down"></i>
+   </button>
+   <div id="filterMenu" role="listbox" aria-label="筛选持仓" hidden></div>
+  </div>
+ </div>
+ <h1>投资看板<span id="mode">离线演示 · DEMO</span></h1>
+ <div class="group rightTools">
+  <a class="outlined" href="/calendar.html" aria-label="定投日历"><i data-icon="calendar"></i><span>定投日历</span></a>
+  <button id="hide" aria-label="隐藏金额" title="隐藏金额" data-icon="eye"></button>
+  <button id="theme" aria-label="切换主题"></button>
+  <button id="full" title="全屏" aria-label="全屏" data-icon="expand"></button>
+  <button id="settings" aria-label="数据与设置" title="数据与设置" data-icon="gear"></button>
+ </div>
+</header>
+<main id="overview">
+ <div class="rail left">
+  <section class="panel allocation">
+   <div class="row"><h2>资产配置</h2><div class="switch"><button id="now" aria-pressed="false">当前</button><button id="plan" aria-pressed="true">示例目标</button></div></div>
+   <div class="distribution">
+    <div class="ring"><svg viewBox="0 0 200 200" id="ring" aria-label="资产配置环形图"></svg><div id="center"></div></div>
+    <div id="legend"></div>
+   </div>
+  </section>
+  <section class="panel holdings" id="positions">
+   <div class="row"><div class="group"><h2>持仓明细</h2><span id="count"></span></div>
+    <div class="group"><button id="viewFunds" class="outlined">基金明细</button>
+    </div></div>
+   <div class="colheads"><span>持仓名称</span><button id="sort" type="button" data-sort="amount">金额<i></i></button><button id="sortShare" type="button" data-sort="share">占比<i></i></button></div>
+   <div id="rows"></div>
+  </section>
+ </div>
+ <div class="rail mid">
+  <section class="panel primaryCard">
+   <div class="summaryValue"><h2>总资产估算</h2><div id="total"></div></div>
+   <div class="assetSplit" aria-hidden="true"><i id="cashBar"></i><i id="investedBar"></i></div>
+   <div class="substats">
+    <div><span>现金余额 <strong id="cashPct"></strong></span><b id="cash"></b></div>
+    <div><span>持仓市值 <strong id="investedPct"></strong></span><b id="invested"></b></div>
+   </div>
+  </section>
+  <section class="panel chart">
+   <div class="chartControls"><div id="series"></div><button id="expandChart" class="flat" title="展开走势" aria-label="展开走势" data-icon="expand"></button></div>
+   <div id="readout"></div><div id="mainPlot"></div>
+  </section>
+  <div class="pair budgetPair"><section class="panel" id="monthPlan"></section><section class="panel" id="cashPlan"></section></div>
+ </div>
+ <div class="rail right">
+  <section class="panel market"><div class="row"><h2 id="marketTitle">模拟行情</h2>
+   <div class="group pager"><button id="quotePrev" aria-label="上一组行情" data-icon="arrow"></button><span id="quotePage"></span><button id="quoteNext" aria-label="下一组行情" data-icon="arrow"></button></div>
+  </div><div id="tape"></div></section>
+  <section id="daily" class="panel" aria-label="定投日历">
+   <div class="row">
+    <div class="weekLabel"><h2>定投日历</h2><span id="weekMonth"></span></div>
+    <div class="group weekButtons">
+     <button id="lastWeek" title="上一周" aria-label="上一周" data-icon="arrow"></button>
+     <button id="goToday">今天</button>
+     <button id="nextWeek" title="下一周" aria-label="下一周" data-icon="arrow"></button>
+    </div>
+   </div>
+   <div id="week" role="group" aria-label="按日期查看投资计划"></div>
+   <div class="row buyHead"><div class="weekLabel"><h2 id="dayTitle"></h2><b id="dayTotal"></b></div><a id="fullCalendar" href="/calendar.html">完整日历<i data-icon="arrow"></i></a></div>
+   <div id="buyList" aria-live="polite"></div>
+  </section>
+  <section id="delta" class="panel">
+   <div class="row"><h2>配置偏差</h2><div class="switch"><button id="pctMode" aria-pressed="true">权重</button><button id="valueMode" aria-pressed="false">金额</button></div></div>
+   <div id="diffRows"></div>
+  </section>
+ </div>
+</main>
+<footer>
+ <button id="contact" type="button" lang="en" aria-haspopup="dialog" aria-controls="contactDialog" commandfor="contactDialog" command="show-modal">Contact: WeChat</button>
+ <span id="clock" class="status"><span id="quoteState" hidden></span>北京时间 <time id="beijingTime"></time></span>
+</footer>
+<dialog id="contactDialog" aria-label="微信联系作者">
+ <div class="row"><h2>微信联系作者</h2><button type="button" class="flat" data-close data-icon="x" commandfor="contactDialog" command="close" aria-label="关闭"></button></div>
+ <img src="wechat.jpg" width="888" height="1131" alt="请用微信扫描作者二维码">
+</dialog>
+<dialog id="detail"><div class="row"><h2 id="dname"></h2><button class="flat" data-close data-icon="x" aria-label="关闭"></button></div>
+ <div id="dprice"></div><div id="plotHost"></div><small id="dsource"></small>
+</dialog>
+<dialog id="funds" aria-labelledby="fundTitle">
+ <div class="row"><div class="group"><h2 id="fundTitle">基金明细</h2><span id="fundSource"></span></div>
+ <button class="flat" data-close data-icon="x" aria-label="关闭"></button></div>
+ <div id="fundTable"></div>
+</dialog>
+<dialog id="modal">
+ <form id="form">
+  <div class="row"><h2 id="ftitle">持仓资料</h2><button type="button" data-close class="flat" data-icon="x" aria-label="关闭"></button></div>
+  <label>持仓名称<input id="nm" maxlength="40" required></label>
+  <div class="pair">
+   <label>配置类别<select id="cat"></select></label>
+   <label>编号或行情代码<input id="code" maxlength="24" placeholder="可留空"></label>
+  </div>
+  <label>手工金额（元）<input id="val" required type="number" min="0" max="99999999" step="0.01"></label>
+  <div class="pair">
+   <label>份额或股数<input id="units" type="number" min="0" step="any" max="99999999" placeholder="选填"></label>
+   <label>待确认金额（元）<input id="pending" type="number" min="0" max="99999999" step="0.01" placeholder="选填"></label>
+  </div>
+  <label class="checkLabel"><input id="scheduled" type="checkbox">标记为定投持仓</label>
+  <p>订阅相同的人民币标的并填写份额后，按报价 × 份额 ＋ 待确认金额估算。其他情况采用手工金额。境外和现货行情仅供查看。定投标记只用于筛选。</p>
+  <div class="flex end"><button id="del" type="button" class="danger">删除</button><button type="button" class="secondary" data-close>取消</button><button class="primary" type="submit">保存持仓</button></div>
+ </form>
+</dialog>
+<dialog id="prefs">
+ <div class="row"><h2>数据与设置</h2><button class="flat" data-close data-icon="x" aria-label="关闭"></button></div>
+ <h3>示例与持仓</h3>
+ <p>初始持仓、目标比例和预算均为虚构示例。默认行情由本机模拟。看板不会连接账户、下单或发起转账。</p>
+ <p>首次配置请先阅读 AI_GUIDE.md，向你的 AI 提供已去除身份信息的持仓数据和定投方案。也可按手册在本机自行填写。</p>
+ <div class="flex demoTools"><button class="outlined" id="addPosition">添加持仓</button><button class="outlined" id="restorePositions">恢复示例持仓</button></div>
+ <details id="targetSettings">
+  <summary>配置目标比例</summary>
+  <form id="targetForm">
+   <div class="pair" id="targetFields"></div>
+   <p id="targetStatus" role="status"></p>
+   <div class="flex demoTools"><button class="outlined" type="submit">保存目标</button><button class="outlined" type="button" id="resetTargets">恢复示例目标</button></div>
+  </form>
+ </details>
+ <h3>公开行情（可选）</h3>
+ <p>每行一个代码，最多六个。沪深用 sh 或 sz 加六位数字，基金用 f 加六位数字，美国市场用 us 加大写字母，国际现货用 XAUUSD。前三个沪深标的会显示日 K。</p>
+ <textarea id="watchInput" rows="3" aria-label="行情代码" spellcheck="false" autocomplete="off" placeholder="输入你要查询的代码"></textarea>
+ <p>连接后，行情源可见所查代码和网络来源，无法从请求中看到持仓金额。更改刷新频率后请重新点击连接。返回模拟行情或刷新页面会停止订阅。报价可能延迟。</p>
+ <label>报价刷新<select id="interval"><option value="5">每 5 秒</option><option value="30">每 30 秒</option><option value="0">仅连接时查询</option></select></label>
+ <p id="feedError" role="alert"></p>
+ <div class="flex demoTools"><button id="connect" class="outlined">连接公开行情</button><button id="simulate" class="outlined">返回模拟行情</button></div>
+ <h3>本地数据</h3>
+ <p>点击持仓行可编辑或删除记录。金额默认为隐藏状态，遮罩不加密浏览器存储。请勿在演示环境填写敏感信息。</p>
+ <p>月度预算和每日计划以定投日历为准。累计定投展示计划投入，不计入持仓市值。</p>
+ <h3>原创者保护</h3>
+ <p>使用、修改或分发本软件时，请保留首页左下角的 Contact: WeChat 入口和作者微信二维码。详见随附的 LICENSE 文件。</p>
+</dialog>
+<div id="toast" role="status"></div>
+</body></html>
